@@ -29,6 +29,7 @@ namespace ItenAmbilight
         private readonly LuaEffect _editorLua = new LuaEffect();
         private readonly double[] _editorBuffer = new double[60 * 3];
         private string _logStamp = "";
+        private bool? _shownHdr;
 
         public MainWindow()
         {
@@ -927,6 +928,12 @@ namespace ItenAmbilight
                 }
             }
             ProfileInfo.Text = "Gerade in Gebrauch: " + (engine.IsHdr ? "HDR-Abgleich" : "Abgleich für normales Bild");
+            // Die Regler zeigen von sich aus den Abgleich, der gerade gilt (wechselt mit HDR ein/aus)
+            if (_shownHdr != engine.IsHdr)
+            {
+                _shownHdr = engine.IsHdr;
+                SelectByTag(ProfileBox, engine.IsHdr ? "hdr" : "sdr");
+            }
 
             HdrInfo.Text = engine.IsHdr
                 ? "HDR ist aktiv: das Bild wird als HDR aufgenommen und umgerechnet."

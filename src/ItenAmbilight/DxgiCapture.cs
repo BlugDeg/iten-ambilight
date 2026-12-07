@@ -179,7 +179,12 @@ namespace ItenAmbilight
 
             var result = _duplication.AcquireNextFrame((uint)Math.Max(0, waitMs), out _, out IDXGIResource? resource);
             if (result == Vortice.DXGI.ResultCode.WaitTimeout)
-                return _hasFrame;                       // Bild unverändert -> altes Bild weiterverwenden
+            {
+                // Bild unverändert -> altes Bild weiterverwenden. Wurde inzwischen "Weiss bei nits" verstellt,
+                // das gespeicherte HDR-Bild neu umrechnen (sonst wirkt der Regler bei stehendem Bild nicht).
+                if (_hasFrame && IsHdr && _staging != null && LutIsStale) ReadStaging();
+                return _hasFrame;
+            }
             if (result.Failure || resource == null)
                 return false;                           // z. B. AccessLost -> Aufrufer baut die Quelle neu auf
 
@@ -195,36 +200,7 @@ namespace ItenAmbilight
                 _context.GenerateMips(_mipView!);
                 _context.CopySubresourceRegion(_staging!, 0, 0, 0, 0, _mipTexture!, (uint)_mipLevel);
 
-                MappedSubresource map = _context.Map(_staging!, 0, MapMode.Read, Vortice.Direct3D11.MapFlags.None);
-                try
-                {
-                    if (!IsHdr)
-                    {
-                        int rowBytes = Width * 4;
-                        for (int y = 0; y < Height; y++)
-                            Marshal.Copy(map.DataPointer + y * (int)map.RowPitch, Pixels, y * rowBytes, rowBytes);
-                    }
-                    else
-                    {
-                        if (Math.Abs(_lutPaperWhite - Math.Clamp(PaperWhiteNits, 80, 1000)) > 0.5)
-                            BuildHdrLut(PaperWhiteNits);
-                        byte[] lut = _hdrLut;
-                        byte[] dst = Pixels;
-                        int o = 0;
-                        for (int y = 0; y < Height; y++)
-                        {
-                            ushort* src = (ushort*)((byte*)map.DataPointer + y * (int)map.RowPitch);   // R G B A
-                            for (int x = 0; x < Width; x++, src += 4, o += 4)
-                            {
-                                dst[o] = lut[src[2]];
-                                dst[o + 1] = lut[src[1]];
-                                dst[o + 2] = lut[src[0]];
-                                dst[o + 3] = 255;
-                            }
-                        }
-                    }
-                }
-                finally { _context.Unmap(_staging!, 0); }
+                ReadStaging();
                 _hasFrame = true;
                 return true;
             }
@@ -233,6 +209,42 @@ namespace ItenAmbilight
                 resource.Dispose();
                 _duplication.ReleaseFrame();
             }
+        }
+
+        private bool LutIsStale => Math.Abs(_lutPaperWhite - Math.Clamp(PaperWhiteNits, 80, 1000)) > 0.5;
+
+        /// <summary>Liest das verkleinerte Bild aus dem Zwischenspeicher nach Pixels (BGRA); HDR wird dabei umgerechnet.</summary>
+        private unsafe void ReadStaging()
+        {
+            MappedSubresource map = _context!.Map(_staging!, 0, MapMode.Read, Vortice.Direct3D11.MapFlags.None);
+            try
+            {
+                if (!IsHdr)
+                {
+                    int rowBytes = Width * 4;
+                    for (int y = 0; y < Height; y++)
+                        Marshal.Copy(map.DataPointer + y * (int)map.RowPitch, Pixels, y * rowBytes, rowBytes);
+                }
+                else
+                {
+                    if (LutIsStale) BuildHdrLut(PaperWhiteNits);
+                    byte[] lut = _hdrLut;
+                    byte[] dst = Pixels;
+                    int o = 0;
+                    for (int y = 0; y < Height; y++)
+                    {
+                        ushort* src = (ushort*)((byte*)map.DataPointer + y * (int)map.RowPitch);   // R G B A
+                        for (int x = 0; x < Width; x++, src += 4, o += 4)
+                        {
+                            dst[o] = lut[src[2]];
+                            dst[o + 1] = lut[src[1]];
+                            dst[o + 2] = lut[src[0]];
+                            dst[o + 3] = 255;
+                        }
+                    }
+                }
+            }
+            finally { _context.Unmap(_staging!, 0); }
         }
 
         public void Dispose()
