@@ -41,6 +41,7 @@ namespace ItenAmbilight
         public double[] SatScale { get; set; } = { 100, 100, 100, 100, 100, 100 };           // Prozent
         public double[] ValScale { get; set; } = { 100, 100, 100, 100, 100, 100 };           // Prozent
         public double BlackLevel { get; set; } = 0;              // 0..40: darunter bleiben die LEDs aus
+        public double Boost { get; set; } = 100;                 // Verstärkung in Prozent (100..500), nur Ambilight
 
         public void Normalize()
         {

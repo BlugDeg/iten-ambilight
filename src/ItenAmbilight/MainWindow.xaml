@@ -656,7 +656,12 @@
                                         <RowDefinition/>
                                         <RowDefinition/>
                                         <RowDefinition/>
+                                        <RowDefinition/>
                                     </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="7" Style="{StaticResource Label}" Text="Verstärkung"/>
+                                    <Slider x:Name="BoostSlider" Grid.Row="7" Grid.Column="1" Minimum="100" Maximum="500" SmallChange="10" LargeChange="50"
+                                            ToolTip="Macht Ambilight heller, ohne den Farbton zu ändern. 100 % = unverändert (so hell wie das Bild). Wirkt nicht auf Effekte und feste Farben."/>
+                                    <TextBlock Grid.Row="7" Grid.Column="2" Style="{StaticResource Value}" Text="{Binding Value, ElementName=BoostSlider, StringFormat={}{0:0} %}"/>
                                     <TextBlock Grid.Row="0" Style="{StaticResource Label}" Text="Sättigung"/>
                                     <Slider x:Name="SatSlider" Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="200"/>
                                     <TextBlock Grid.Row="0" Grid.Column="2" Style="{StaticResource Value}" Text="{Binding Value, ElementName=SatSlider, StringFormat={}{0:0} %}"/>

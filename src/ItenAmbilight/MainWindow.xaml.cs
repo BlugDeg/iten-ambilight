@@ -141,6 +141,7 @@ namespace ItenAmbilight
             HdrBox.Click += (_, _) => UiChanged();
             PaperWhiteSlider.ValueChanged += (_, _) => UiChanged();
             BlackLevelSlider.ValueChanged += (_, _) => UiChanged();
+            BoostSlider.ValueChanged += (_, _) => UiChanged();
             ProfileBox.SelectionChanged += (_, _) => LoadProfile();
             CalibrateButton.Click += (_, _) => StartCalibration();
 
@@ -515,6 +516,7 @@ namespace ItenAmbilight
             GainGSlider.Value = p.GainGreen;
             GainBSlider.Value = p.GainBlue;
             BlackLevelSlider.Value = p.BlackLevel;
+            BoostSlider.Value = Math.Clamp(p.Boost, 100, 500);
             _loading = old;
         }
 
@@ -825,6 +827,7 @@ namespace ItenAmbilight
             prof.GainGreen = Math.Round(GainGSlider.Value);
             prof.GainBlue = Math.Round(GainBSlider.Value);
             prof.BlackLevel = Math.Round(BlackLevelSlider.Value);
+            prof.Boost = Math.Round(BoostSlider.Value);
             s.HdrCapture = HdrBox.IsChecked == true;
             s.HdrPaperWhite = Math.Round(PaperWhiteSlider.Value);
             s.Port = TagOf(PortBox, "auto");

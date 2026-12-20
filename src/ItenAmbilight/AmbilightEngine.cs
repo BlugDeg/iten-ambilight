@@ -538,6 +538,7 @@ namespace ItenAmbilight
                 double gainG = Math.Clamp(prof.GainGreen, 0, 100) / 100.0 * bright;
                 double gainB = Math.Clamp(prof.GainBlue, 0, 100) / 100.0 * bright;
                 double black = ambilight ? Math.Clamp(prof.BlackLevel, 0, 60) : 0;
+                double boost = ambilight && calibration == 0 ? Math.Clamp(prof.Boost, 100, 500) / 100.0 : 1.0;
                 int test = TestColor;
                 bool raw = test != 0 || calibration == 2;        // feste Prüffarbe: ohne Sättigung, Farbkorrektur und Gamma
 
@@ -573,6 +574,14 @@ namespace ItenAmbilight
                         cr2 = 255.0 * Math.Pow(cr2 / 255.0, gamma);
                         cg2 = 255.0 * Math.Pow(cg2 / 255.0, gamma);
                         cb2 = 255.0 * Math.Pow(cb2 / 255.0, gamma);
+                        if (boost > 1.0)
+                        {
+                            // Verstärkung: heller machen, aber den Farbton behalten. Würde ein Kanal über das Maximum gehen,
+                            // werden alle drei gleich stark zurückgenommen (sonst würden helle Farben zu Weiss ausbleichen).
+                            cr2 *= boost; cg2 *= boost; cb2 *= boost;
+                            double peak = Math.Max(cr2, Math.Max(cg2, cb2));
+                            if (peak > 255.0) { double f = 255.0 / peak; cr2 *= f; cg2 *= f; cb2 *= f; }
+                        }
                     }
                     outBuf[k] = (byte)Math.Clamp(cr2 * gainR + 0.5, 0, 255);
                     outBuf[k + 1] = (byte)Math.Clamp(cg2 * gainG + 0.5, 0, 255);

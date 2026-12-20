@@ -76,6 +76,9 @@ Befehle per Kommandozeile (Stream Deck), globale Tastenkürzel (standardmässig 
 (standardmässig aus), Szenen für «PC gesperrt» und «Ruhezustand / Bildschirm aus» (Standard: LEDs aus),
 Firmware v5.1.
 
+**v0.8.2:** Regler «Verstärkung» im Farbabgleich (100 bis 500 %): macht Ambilight heller, ohne den Farbton zu ändern.
+Wirkt nur in der Betriebsart Ambilight, getrennt für SDR und HDR.
+
 Offen: Musik-Effekte, andere RGB-Geräte über OpenRGB, Tag/Nacht-Profile.
 
 ## Releases und Updates
